@@ -2,12 +2,12 @@ import type { APIContext } from "astro";
 
 import { fail } from "@/server/api/response";
 
+import { handlePublicAlbumsRoute } from "@/server/application/public/albums.service";
+import { handlePublicArticlesRoute } from "@/server/application/public/articles.service";
+import { handlePublicDiariesRoute } from "@/server/application/public/diaries.service";
+import { handlePublicFriendsRoute } from "@/server/application/public/friends.service";
 import { handlePublicSiteSettings } from "./site-settings";
 import { handlePublicAsset } from "./assets";
-import { handlePublicArticles } from "./articles";
-import { handlePublicDiaries } from "./diaries";
-import { handlePublicFriends } from "./friends";
-import { handlePublicAlbums } from "./albums";
 import { handlePublicMixedFeed } from "./mixed-feed";
 import {
     handlePublicRegistrationRequests,
@@ -74,19 +74,19 @@ export async function handlePublic(
         return withPublicEdgeCache(context, segments, response);
     }
     if (segments[1] === "friends") {
-        response = await handlePublicFriends(context, segments);
+        response = await handlePublicFriendsRoute(context, segments);
         return withPublicEdgeCache(context, segments, response);
     }
     if (segments[1] === "articles") {
-        response = await handlePublicArticles(context, segments);
+        response = await handlePublicArticlesRoute(context, segments);
         return withPublicEdgeCache(context, segments, response);
     }
     if (segments[1] === "diaries") {
-        response = await handlePublicDiaries(context, segments);
+        response = await handlePublicDiariesRoute(context, segments);
         return withPublicEdgeCache(context, segments, response);
     }
     if (segments[1] === "albums") {
-        response = await handlePublicAlbums(context, segments);
+        response = await handlePublicAlbumsRoute(context, segments);
         return withPublicEdgeCache(context, segments, response);
     }
     if (segments[1] === "mixed-feed") {

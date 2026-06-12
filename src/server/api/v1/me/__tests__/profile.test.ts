@@ -75,7 +75,7 @@ import {
     bindFileOwnerToUser,
     syncManagedFileBinding,
 } from "@/server/api/v1/me/_helpers";
-import { handleMeProfile } from "@/server/api/v1/me/profile";
+import { handleMyProfile } from "@/server/application/me/profile.service";
 
 const mockedUpdateDirectusUser = vi.mocked(updateDirectusUser);
 const mockedUpdateOne = vi.mocked(updateOne);
@@ -115,7 +115,7 @@ describe("/me/profile bangumi fields", () => {
             url: "http://localhost:4321/api/v1/me/profile",
         });
 
-        const response = await handleMeProfile(
+        const response = await handleMyProfile(
             ctx as unknown as APIContext,
             access,
         );
@@ -148,7 +148,7 @@ describe("/me/profile bangumi fields", () => {
             },
         });
 
-        const response = await handleMeProfile(
+        const response = await handleMyProfile(
             ctx as unknown as APIContext,
             access,
         );
@@ -184,7 +184,7 @@ describe("/me/profile bangumi fields", () => {
             },
         });
 
-        const response = await handleMeProfile(
+        const response = await handleMyProfile(
             ctx as unknown as APIContext,
             access,
         );
@@ -224,7 +224,7 @@ describe("/me/profile avatar and base fields", () => {
             },
         });
 
-        const response = await handleMeProfile(
+        const response = await handleMyProfile(
             ctx as unknown as APIContext,
             access,
         );
@@ -280,7 +280,7 @@ describe("/me/profile avatar and base fields", () => {
             },
         });
 
-        const response = await handleMeProfile(
+        const response = await handleMyProfile(
             ctx as unknown as APIContext,
             access,
         );
@@ -314,7 +314,7 @@ describe("/me/profile avatar and base fields", () => {
             },
         });
 
-        const response = await handleMeProfile(
+        const response = await handleMyProfile(
             ctx as unknown as APIContext,
             access,
         );
@@ -345,7 +345,7 @@ describe("/me/profile avatar and base fields", () => {
         });
 
         await expect(
-            handleMeProfile(ctx as unknown as APIContext, access),
+            handleMyProfile(ctx as unknown as APIContext, access),
         ).rejects.toMatchObject({
             code: "AVATAR_FILE_INVALID",
             status: 400,
@@ -378,7 +378,7 @@ describe("/me/profile avatar and base fields", () => {
         });
 
         await expect(
-            handleMeProfile(ctx as unknown as APIContext, access),
+            handleMyProfile(ctx as unknown as APIContext, access),
         ).rejects.toMatchObject({
             code: "AVATAR_SAVE_FAILED",
             status: 500,
@@ -412,7 +412,7 @@ describe("/me/profile avatar and base fields", () => {
             },
         });
 
-        const response = await handleMeProfile(
+        const response = await handleMyProfile(
             ctx as unknown as APIContext,
             access,
         );
@@ -451,7 +451,7 @@ describe("/me/profile avatar and base fields", () => {
         });
 
         await expect(
-            handleMeProfile(ctx as unknown as APIContext, access),
+            handleMyProfile(ctx as unknown as APIContext, access),
         ).rejects.toMatchObject({
             status: 400,
         });

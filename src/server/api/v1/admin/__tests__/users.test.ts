@@ -109,7 +109,7 @@ import {
     readOneById,
     updateOne,
 } from "@/server/directus/client";
-import { handleAdminUsers } from "@/server/api/v1/admin/users";
+import { handleAdminUsers } from "@/server/application/admin/users.service";
 import { normalizeDirectusFileId } from "@/server/api/v1/shared/file-cleanup";
 import { syncManagedFileBinding } from "@/server/api/v1/me/_helpers";
 import { resourceLifecycle } from "@/server/files/resource-lifecycle";

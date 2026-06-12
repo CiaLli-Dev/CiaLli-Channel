@@ -94,7 +94,7 @@ import { extractDirectusAssetIdsFromMarkdown } from "@/server/api/v1/shared/file
 import { syncManagedFileBinding } from "@/server/api/v1/me/_helpers";
 import { createWithShortId } from "@/server/utils/short-id";
 
-import { handleMeArticles } from "@/server/api/v1/me/articles";
+import { handleMyArticles } from "@/server/application/me/articles.service";
 
 const mockedReadMany = vi.mocked(readMany);
 const mockedUpdateOne = vi.mocked(updateOne);
@@ -135,7 +135,7 @@ describe("GET /me/articles", () => {
         });
         const access = createMemberAccess();
 
-        const res = await handleMeArticles(
+        const res = await handleMyArticles(
             ctx as unknown as APIContext,
             access,
             ["articles"],
@@ -168,7 +168,7 @@ describe("POST /me/articles", () => {
         });
         const access = createMemberAccess();
 
-        const res = await handleMeArticles(
+        const res = await handleMyArticles(
             ctx as unknown as APIContext,
             access,
             ["articles"],
@@ -195,7 +195,7 @@ describe("POST /me/articles", () => {
         const access = createMemberAccess();
 
         await expect(
-            handleMeArticles(ctx as unknown as APIContext, access, [
+            handleMyArticles(ctx as unknown as APIContext, access, [
                 "articles",
             ]),
         ).rejects.toThrow();
@@ -213,7 +213,7 @@ describe("POST /me/articles", () => {
         const access = createMemberAccess();
 
         await expect(
-            handleMeArticles(ctx as unknown as APIContext, access, [
+            handleMyArticles(ctx as unknown as APIContext, access, [
                 "articles",
             ]),
         ).rejects.toMatchObject({
@@ -236,7 +236,7 @@ describe("POST /me/articles", () => {
         const access = createMemberAccess();
 
         await expect(
-            handleMeArticles(ctx as unknown as APIContext, access, [
+            handleMyArticles(ctx as unknown as APIContext, access, [
                 "articles",
             ]),
         ).rejects.toMatchObject({
@@ -262,7 +262,7 @@ describe("GET /me/articles/:id", () => {
         });
         const access = createMemberAccess();
 
-        const res = await handleMeArticles(
+        const res = await handleMyArticles(
             ctx as unknown as APIContext,
             access,
             ["articles", "article-1"],
@@ -286,7 +286,7 @@ describe("GET /me/articles/:id", () => {
         });
         const access = createMemberAccess();
 
-        const res = await handleMeArticles(
+        const res = await handleMyArticles(
             ctx as unknown as APIContext,
             access,
             ["articles", "no-id"],
@@ -306,7 +306,7 @@ describe("GET /me/articles/working-draft", () => {
         });
         const access = createMemberAccess();
 
-        const res = await handleMeArticles(
+        const res = await handleMyArticles(
             ctx as unknown as APIContext,
             access,
             ["articles", "working-draft"],
@@ -345,7 +345,7 @@ describe("PUT /me/articles/working-draft", () => {
         });
         const access = createMemberAccess();
 
-        const res = await handleMeArticles(
+        const res = await handleMyArticles(
             ctx as unknown as APIContext,
             access,
             ["articles", "working-draft"],
@@ -393,7 +393,7 @@ describe("PUT /me/articles/working-draft", () => {
         });
         const access = createMemberAccess();
 
-        const res = await handleMeArticles(
+        const res = await handleMyArticles(
             ctx as unknown as APIContext,
             access,
             ["articles", "working-draft"],
@@ -437,7 +437,7 @@ describe("PUT /me/articles/working-draft", () => {
         });
         const access = createMemberAccess();
 
-        const res = await handleMeArticles(
+        const res = await handleMyArticles(
             ctx as unknown as APIContext,
             access,
             ["articles", "working-draft"],
@@ -479,7 +479,7 @@ describe("PATCH /me/articles/:id", () => {
         });
         const access = createMemberAccess();
 
-        const res = await handleMeArticles(
+        const res = await handleMyArticles(
             ctx as unknown as APIContext,
             access,
             ["articles", "article-1"],
@@ -513,7 +513,7 @@ describe("PATCH /me/articles/:id", () => {
         });
         const access = createMemberAccess();
 
-        const res = await handleMeArticles(
+        const res = await handleMyArticles(
             ctx as unknown as APIContext,
             access,
             ["articles", "article-1"],
@@ -551,7 +551,7 @@ describe("PATCH /me/articles/:id", () => {
         });
         const access = createMemberAccess();
 
-        const res = await handleMeArticles(
+        const res = await handleMyArticles(
             ctx as unknown as APIContext,
             access,
             ["articles", "draft-1"],
@@ -585,7 +585,7 @@ describe("PATCH /me/articles/:id", () => {
         });
         const access = createMemberAccess();
 
-        const res = await handleMeArticles(
+        const res = await handleMyArticles(
             ctx as unknown as APIContext,
             access,
             ["articles", "article-1"],
@@ -638,7 +638,7 @@ describe("PATCH /me/articles/:id AI summary", () => {
         });
         const access = createMemberAccess();
 
-        const res = await handleMeArticles(
+        const res = await handleMyArticles(
             ctx as unknown as APIContext,
             access,
             ["articles", "article-1"],
@@ -689,7 +689,7 @@ describe("PATCH /me/articles/:id AI summary", () => {
         });
         const access = createMemberAccess();
 
-        const res = await handleMeArticles(
+        const res = await handleMyArticles(
             ctx as unknown as APIContext,
             access,
             ["articles", "article-1"],
@@ -739,7 +739,7 @@ describe("PATCH /me/articles/:id AI summary", () => {
         });
         const access = createMemberAccess();
 
-        const res = await handleMeArticles(
+        const res = await handleMyArticles(
             ctx as unknown as APIContext,
             access,
             ["articles", "article-1"],
@@ -783,7 +783,7 @@ describe("PATCH /me/articles/:id AI summary", () => {
         });
         const access = createMemberAccess();
 
-        const res = await handleMeArticles(
+        const res = await handleMyArticles(
             ctx as unknown as APIContext,
             access,
             ["articles", "article-1"],
@@ -827,7 +827,7 @@ describe("PATCH /me/articles/:id AI summary", () => {
         });
         const access = createMemberAccess();
 
-        const res = await handleMeArticles(
+        const res = await handleMyArticles(
             ctx as unknown as APIContext,
             access,
             ["articles", "article-1"],
@@ -861,7 +861,7 @@ describe("PATCH /me/articles/:id publish validation and file cleanup", () => {
         const access = createMemberAccess();
 
         await expect(
-            handleMeArticles(ctx as unknown as APIContext, access, [
+            handleMyArticles(ctx as unknown as APIContext, access, [
                 "articles",
                 "draft-1",
             ]),
@@ -892,7 +892,7 @@ describe("PATCH /me/articles/:id publish validation and file cleanup", () => {
         });
         const access = createMemberAccess();
 
-        const res = await handleMeArticles(
+        const res = await handleMyArticles(
             ctx as unknown as APIContext,
             access,
             ["articles", "article-1"],
@@ -925,7 +925,7 @@ describe("PATCH /me/articles/:id publish validation and file cleanup", () => {
         });
         const access = createMemberAccess();
 
-        const res = await handleMeArticles(
+        const res = await handleMyArticles(
             ctx as unknown as APIContext,
             access,
             ["articles", "article-1"],

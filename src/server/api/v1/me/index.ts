@@ -5,17 +5,26 @@ import { withUserRepositoryContext } from "@/server/repositories/directus/scope"
 
 import { requireAccess } from "../shared/auth";
 import type { AppAccess } from "../shared/types";
-import { handleMeProfile } from "./profile";
-import { handleMePrivacy, handleMePermissions } from "./privacy";
 import {
-    handleMeArticleCommentLikes,
-    handleMeArticleLikes,
-    handleMeDiaryCommentLikes,
-    handleMeDiaryLikes,
-} from "./likes";
-import { handleMeArticles } from "./articles";
-import { handleMeDiaries, handleMeDiaryImages } from "./diaries";
-import { handleMeAlbums, handleMeAlbumPhotos } from "./albums";
+    handleMyAlbums,
+    handleMyAlbumPhotos,
+} from "@/server/application/me/albums.service";
+import { handleMyArticles } from "@/server/application/me/articles.service";
+import {
+    handleMyDiaries,
+    handleMyDiaryImages,
+} from "@/server/application/me/diaries.service";
+import {
+    handleMyArticleCommentLikes,
+    handleMyArticleLikes,
+    handleMyDiaryCommentLikes,
+    handleMyDiaryLikes,
+} from "@/server/application/me/likes.service";
+import {
+    handleMyPrivacy,
+    handleMyPermissions,
+} from "@/server/application/me/privacy.service";
+import { handleMyProfile } from "@/server/application/me/profile.service";
 
 type SimpleHandler = (
     context: APIContext,
@@ -29,17 +38,17 @@ type SegmentsHandler = (
 ) => Promise<Response>;
 
 const SIMPLE_ROUTES: Record<string, SimpleHandler> = {
-    profile: handleMeProfile,
-    privacy: handleMePrivacy,
-    permissions: handleMePermissions,
+    profile: handleMyProfile,
+    privacy: handleMyPrivacy,
+    permissions: handleMyPermissions,
 };
 
 const SEGMENTS_ROUTES: Record<string, SegmentsHandler> = {
-    "article-likes": handleMeArticleLikes,
-    "diary-likes": handleMeDiaryLikes,
-    "article-comment-likes": handleMeArticleCommentLikes,
-    "diary-comment-likes": handleMeDiaryCommentLikes,
-    articles: handleMeArticles,
+    "article-likes": handleMyArticleLikes,
+    "diary-likes": handleMyDiaryLikes,
+    "article-comment-likes": handleMyArticleCommentLikes,
+    "diary-comment-likes": handleMyDiaryCommentLikes,
+    articles: handleMyArticles,
 };
 
 async function routeMeDiaries(
@@ -48,12 +57,12 @@ async function routeMeDiaries(
     segments: string[],
 ): Promise<Response> {
     if (segments.length >= 3 && segments[2] === "images") {
-        return handleMeDiaryImages(context, access, segments);
+        return handleMyDiaryImages(context, access, segments);
     }
     if (segments.length >= 3 && segments[1] === "images") {
-        return handleMeDiaryImages(context, access, segments);
+        return handleMyDiaryImages(context, access, segments);
     }
-    return handleMeDiaries(context, access, segments);
+    return handleMyDiaries(context, access, segments);
 }
 
 async function routeMeAlbums(
@@ -62,12 +71,12 @@ async function routeMeAlbums(
     segments: string[],
 ): Promise<Response> {
     if (segments.length >= 3 && segments[2] === "photos") {
-        return handleMeAlbumPhotos(context, access, segments);
+        return handleMyAlbumPhotos(context, access, segments);
     }
     if (segments.length >= 3 && segments[1] === "photos") {
-        return handleMeAlbumPhotos(context, access, segments);
+        return handleMyAlbumPhotos(context, access, segments);
     }
-    return handleMeAlbums(context, access, segments);
+    return handleMyAlbums(context, access, segments);
 }
 
 async function dispatchMeRoute(

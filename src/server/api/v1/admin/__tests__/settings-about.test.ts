@@ -67,7 +67,7 @@ vi.mock("@/server/cache/manager", () => ({
 import { requireAdmin } from "@/server/api/v1/shared/auth";
 import { createOne, readMany, updateOne } from "@/server/directus/client";
 import { renderMarkdown } from "@/server/markdown/render";
-import { handleAdminSettings } from "@/server/api/v1/admin/settings";
+import { handleAdminSettings } from "@/server/application/admin/settings.service";
 
 const mockedRequireAdmin = vi.mocked(requireAdmin);
 const mockedCreateOne = vi.mocked(createOne);

@@ -67,7 +67,10 @@ import {
     readOneById,
     updateOne,
 } from "@/server/directus/client";
-import { handleMeAlbumPhotos, handleMeAlbums } from "@/server/api/v1/me/albums";
+import {
+    handleMyAlbumPhotos,
+    handleMyAlbums,
+} from "@/server/application/me/albums.service";
 
 const VALID_ALBUM_ID = "11111111-2222-4333-8444-555555555555";
 const VALID_PHOTO_ID = "22222222-3333-4444-8555-666666666666";
@@ -146,7 +149,7 @@ describe("GET /me/albums/:id", () => {
         });
         const access = createMemberAccess();
 
-        const response = await handleMeAlbums(
+        const response = await handleMyAlbums(
             ctx as unknown as APIContext,
             access,
             ["albums", "not-a-uuid"],
@@ -169,7 +172,7 @@ describe("GET /me/albums/:id", () => {
         });
         const access = createMemberAccess();
 
-        const response = await handleMeAlbums(
+        const response = await handleMyAlbums(
             ctx as unknown as APIContext,
             access,
             ["albums", MISSING_ALBUM_ID],
@@ -196,7 +199,7 @@ describe("GET /me/albums/:id", () => {
         });
         const access = createMemberAccess();
 
-        const response = await handleMeAlbums(
+        const response = await handleMyAlbums(
             ctx as unknown as APIContext,
             access,
             ["albums", VALID_ALBUM_ID],
@@ -246,7 +249,7 @@ describe("PATCH /me/albums/:id", () => {
         });
         const access = createMemberAccess();
 
-        const response = await handleMeAlbums(
+        const response = await handleMyAlbums(
             ctx as unknown as APIContext,
             access,
             ["albums", VALID_ALBUM_ID],
@@ -296,7 +299,7 @@ describe("PATCH /me/albums/:albumId/photos/:photoId", () => {
         });
         const access = createMemberAccess();
 
-        const response = await handleMeAlbumPhotos(
+        const response = await handleMyAlbumPhotos(
             ctx as unknown as APIContext,
             access,
             ["albums", VALID_ALBUM_ID, "photos", VALID_PHOTO_ID],
@@ -334,7 +337,7 @@ describe("PATCH /me/albums/:albumId/photos/:photoId", () => {
         const access = createMemberAccess();
 
         await expect(
-            handleMeAlbumPhotos(ctx as unknown as APIContext, access, [
+            handleMyAlbumPhotos(ctx as unknown as APIContext, access, [
                 "albums",
                 VALID_ALBUM_ID,
                 "photos",
@@ -369,7 +372,7 @@ describe("PATCH /me/albums/:albumId/photos/:photoId", () => {
         });
         const access = createMemberAccess();
 
-        const response = await handleMeAlbumPhotos(
+        const response = await handleMyAlbumPhotos(
             ctx as unknown as APIContext,
             access,
             ["albums", VALID_ALBUM_ID, "photos", VALID_PHOTO_ID],
@@ -403,7 +406,7 @@ describe("POST /me/albums/:albumId/photos", () => {
         const access = createMemberAccess();
 
         await expect(
-            handleMeAlbumPhotos(ctx as unknown as APIContext, access, [
+            handleMyAlbumPhotos(ctx as unknown as APIContext, access, [
                 "albums",
                 VALID_ALBUM_ID,
                 "photos",
@@ -434,7 +437,7 @@ describe("POST /me/albums/:albumId/photos", () => {
         });
         const access = createMemberAccess();
 
-        const response = await handleMeAlbumPhotos(
+        const response = await handleMyAlbumPhotos(
             ctx as unknown as APIContext,
             access,
             ["albums", VALID_ALBUM_ID, "photos"],

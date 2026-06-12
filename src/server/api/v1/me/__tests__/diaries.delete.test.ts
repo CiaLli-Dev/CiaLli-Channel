@@ -82,7 +82,7 @@ import {
     readMany,
 } from "@/server/directus/client";
 import { resourceLifecycle } from "@/server/files/resource-lifecycle";
-import { handleMeDiaries } from "@/server/api/v1/me/diaries";
+import { handleMyDiaries } from "@/server/application/me/diaries.service";
 
 const mockedDeleteDirectusFile = vi.mocked(deleteDirectusFile);
 const mockedDeleteOne = vi.mocked(deleteOne);
@@ -124,7 +124,7 @@ describe("DELETE /me/diaries/:id", () => {
         });
         const access = createMemberAccess();
 
-        const response = await handleMeDiaries(
+        const response = await handleMyDiaries(
             ctx as unknown as APIContext,
             access,
             ["diaries", "diary-1"],

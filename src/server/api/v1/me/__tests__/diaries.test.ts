@@ -73,7 +73,7 @@ vi.mock("@/server/api/v1/shared/file-cleanup", () => ({
 
 import { readMany, updateOne } from "@/server/directus/client";
 import { createWithShortId } from "@/server/utils/short-id";
-import { handleMeDiaries } from "@/server/api/v1/me/diaries";
+import { handleMyDiaries } from "@/server/application/me/diaries.service";
 
 const mockedCreateWithShortId = vi.mocked(createWithShortId);
 const mockedReadMany = vi.mocked(readMany);
@@ -107,7 +107,7 @@ describe("GET /me/diaries/working-draft", () => {
             url: "http://localhost:4321/api/v1/me/diaries/working-draft",
         });
 
-        const response = await handleMeDiaries(
+        const response = await handleMyDiaries(
             ctx as unknown as APIContext,
             createMemberAccess(),
             ["diaries", "working-draft"],
@@ -136,7 +136,7 @@ describe("GET /me/diaries/working-draft", () => {
             url: "http://localhost:4321/api/v1/me/diaries/working-draft",
         });
 
-        const response = await handleMeDiaries(
+        const response = await handleMyDiaries(
             ctx as unknown as APIContext,
             createMemberAccess(),
             ["diaries", "working-draft"],
@@ -172,7 +172,7 @@ describe("PUT /me/diaries/working-draft", () => {
             },
         });
 
-        const response = await handleMeDiaries(
+        const response = await handleMyDiaries(
             ctx as unknown as APIContext,
             createMemberAccess(),
             ["diaries", "working-draft"],
@@ -208,7 +208,7 @@ describe("PUT /me/diaries/working-draft", () => {
             },
         });
 
-        const response = await handleMeDiaries(
+        const response = await handleMyDiaries(
             ctx as unknown as APIContext,
             createMemberAccess(),
             ["diaries", "working-draft"],
@@ -242,7 +242,7 @@ describe("PATCH /me/diaries/:id", () => {
             },
         });
 
-        const response = await handleMeDiaries(
+        const response = await handleMyDiaries(
             ctx as unknown as APIContext,
             createMemberAccess(),
             ["diaries", "draft-1"],

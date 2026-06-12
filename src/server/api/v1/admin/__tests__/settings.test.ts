@@ -80,7 +80,7 @@ import {
     updateOne,
 } from "@/server/directus/client";
 import { renderMarkdown } from "@/server/markdown/render";
-import { handleAdminSettings } from "@/server/api/v1/admin/settings";
+import { handleAdminSettings } from "@/server/application/admin/settings.service";
 import { detachManagedFiles } from "@/server/api/v1/me/_helpers";
 import { resourceLifecycle } from "@/server/files/resource-lifecycle";
 

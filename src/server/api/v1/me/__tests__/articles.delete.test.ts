@@ -107,7 +107,7 @@ import {
 } from "@/server/directus/client";
 import { extractDirectusAssetIdsFromMarkdown } from "@/server/api/v1/shared/file-cleanup";
 import { resourceLifecycle } from "@/server/files/resource-lifecycle";
-import { handleMeArticles } from "@/server/api/v1/me/articles";
+import { handleMyArticles } from "@/server/application/me/articles.service";
 
 const mockedDeleteDirectusFile = vi.mocked(deleteDirectusFile);
 const mockedDeleteOne = vi.mocked(deleteOne);
@@ -138,7 +138,7 @@ describe("DELETE /me/articles/:id", () => {
         });
         const access = createMemberAccess();
 
-        const res = await handleMeArticles(
+        const res = await handleMyArticles(
             ctx as unknown as APIContext,
             access,
             ["articles", "article-1"],
@@ -165,7 +165,7 @@ describe("DELETE /me/articles/:id", () => {
         });
         const access = createMemberAccess();
 
-        const res = await handleMeArticles(
+        const res = await handleMyArticles(
             ctx as unknown as APIContext,
             access,
             ["articles", "article-1"],
@@ -191,7 +191,7 @@ describe("DELETE /me/articles/:id", () => {
         const access = createMemberAccess();
 
         await expect(
-            handleMeArticles(ctx as unknown as APIContext, access, [
+            handleMyArticles(ctx as unknown as APIContext, access, [
                 "articles",
                 "article-1",
             ]),
@@ -220,7 +220,7 @@ describe("DELETE /me/articles/:id", () => {
         });
         const access = createMemberAccess();
 
-        const res = await handleMeArticles(
+        const res = await handleMyArticles(
             ctx as unknown as APIContext,
             access,
             ["articles", "article-1"],
@@ -257,7 +257,7 @@ describe("DELETE /me/articles/:id", () => {
         });
         const access = createMemberAccess();
 
-        const res = await handleMeArticles(
+        const res = await handleMyArticles(
             ctx as unknown as APIContext,
             access,
             ["articles", "article-1"],
@@ -280,7 +280,7 @@ describe("路由 fallback", () => {
         });
         const access = createMemberAccess();
 
-        const res = await handleMeArticles(
+        const res = await handleMyArticles(
             ctx as unknown as APIContext,
             access,
             ["articles", "a", "b", "c"],

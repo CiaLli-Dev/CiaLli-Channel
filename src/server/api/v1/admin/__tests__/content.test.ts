@@ -112,7 +112,7 @@ import {
     deleteCollectedCommentTargets,
 } from "@/server/api/v1/comments-shared";
 import { resourceLifecycle } from "@/server/files/resource-lifecycle";
-import { handleAdminContent } from "@/server/api/v1/admin/content";
+import { handleAdminContent } from "@/server/application/admin/content.service";
 
 const mockedRequireAdmin = vi.mocked(requireAdmin);
 const mockedReadMany = vi.mocked(readMany);

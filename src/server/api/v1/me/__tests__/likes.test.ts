@@ -51,9 +51,9 @@ import {
     updateOne,
 } from "@/server/directus/client";
 import {
-    handleMeArticleLikes,
-    handleMeDiaryLikes,
-} from "@/server/api/v1/me/likes";
+    handleMyArticleLikes,
+    handleMyDiaryLikes,
+} from "@/server/application/me/likes.service";
 import { handleMe } from "@/server/api/v1/me";
 
 const mockedCountItems = vi.mocked(countItems);
@@ -93,7 +93,7 @@ describe("POST /me/article-likes", () => {
         });
         const access = createMemberAccess();
 
-        const response = await handleMeArticleLikes(
+        const response = await handleMyArticleLikes(
             context as unknown as APIContext,
             access,
             ["article-likes"],
@@ -129,7 +129,7 @@ describe("POST /me/article-likes", () => {
         });
         const access = createMemberAccess();
 
-        const response = await handleMeArticleLikes(
+        const response = await handleMyArticleLikes(
             context as unknown as APIContext,
             access,
             ["article-likes"],
@@ -172,7 +172,7 @@ describe("POST /me/article-likes", () => {
         });
         const access = createMemberAccess();
 
-        const response = await handleMeArticleLikes(
+        const response = await handleMyArticleLikes(
             context as unknown as APIContext,
             access,
             ["article-likes"],
@@ -207,7 +207,7 @@ describe("POST /me/article-likes", () => {
         });
         const access = createMemberAccess();
 
-        const response = await handleMeArticleLikes(
+        const response = await handleMyArticleLikes(
             context as unknown as APIContext,
             access,
             ["article-likes"],
@@ -227,7 +227,7 @@ describe("GET /me/article-likes/state/:articleId", () => {
         });
         const access = createMemberAccess();
 
-        const response = await handleMeArticleLikes(
+        const response = await handleMyArticleLikes(
             context as unknown as APIContext,
             access,
             ["article-likes", "state", "article-1"],
@@ -252,7 +252,7 @@ describe("GET /me/article-likes/state/:articleId", () => {
             url: "http://localhost:4321/api/v1/me/article-likes/state/article-1",
         });
 
-        const response = await handleMeArticleLikes(
+        const response = await handleMyArticleLikes(
             context as unknown as APIContext,
             createMemberAccess(),
             ["article-likes", "state", "article-1"],
@@ -273,7 +273,7 @@ describe("GET /me/article-likes/state/:articleId", () => {
             url: "http://localhost:4321/api/v1/me/article-likes/state",
         });
 
-        const response = await handleMeArticleLikes(
+        const response = await handleMyArticleLikes(
             context as unknown as APIContext,
             createMemberAccess(),
             ["article-likes", "state"],
@@ -288,7 +288,7 @@ describe("GET /me/article-likes/state/:articleId", () => {
             url: "http://localhost:4321/api/v1/me/article-likes/state/article-1",
         });
 
-        const response = await handleMeArticleLikes(
+        const response = await handleMyArticleLikes(
             context as unknown as APIContext,
             createMemberAccess(),
             ["article-likes", "state", "article-1"],
@@ -325,7 +325,7 @@ describe("GET /me/diary-likes/state/:diaryId", () => {
         });
         const access = createMemberAccess();
 
-        const response = await handleMeDiaryLikes(
+        const response = await handleMyDiaryLikes(
             context as unknown as APIContext,
             access,
             ["diary-likes", "state", "diary-1"],
@@ -350,7 +350,7 @@ describe("GET /me/diary-likes/state/:diaryId", () => {
             url: "http://localhost:4321/api/v1/me/diary-likes/state/diary-1",
         });
 
-        const response = await handleMeDiaryLikes(
+        const response = await handleMyDiaryLikes(
             context as unknown as APIContext,
             createMemberAccess(),
             ["diary-likes", "state", "diary-1"],
@@ -371,7 +371,7 @@ describe("GET /me/diary-likes/state/:diaryId", () => {
             url: "http://localhost:4321/api/v1/me/diary-likes/state",
         });
 
-        const response = await handleMeDiaryLikes(
+        const response = await handleMyDiaryLikes(
             context as unknown as APIContext,
             createMemberAccess(),
             ["diary-likes", "state"],
@@ -386,7 +386,7 @@ describe("GET /me/diary-likes/state/:diaryId", () => {
             url: "http://localhost:4321/api/v1/me/diary-likes/state/diary-1",
         });
 
-        const response = await handleMeDiaryLikes(
+        const response = await handleMyDiaryLikes(
             context as unknown as APIContext,
             createMemberAccess(),
             ["diary-likes", "state", "diary-1"],
