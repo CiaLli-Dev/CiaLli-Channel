@@ -3,7 +3,7 @@ import type { APIContext } from "astro";
 import type { AppDiary } from "@/types/app";
 import { assertCan, assertOwnerOrAdmin } from "@/server/auth/acl";
 import { awaitCacheInvalidations } from "@/server/cache/invalidation";
-import { cacheManager } from "@/server/cache/manager";
+import { invalidateDiaryCommentMutationCaches } from "@/server/cache/invalidation-manifest";
 import { parseJsonBody } from "@/server/api/utils";
 import { validateBody } from "@/server/api/validate";
 import { CreateCommentSchema, UpdateCommentSchema } from "@/server/api/schemas";
@@ -11,7 +11,6 @@ import { AppError } from "@/server/api/errors";
 import { fail, ok } from "@/server/api/response";
 import { readOneById, updateOne } from "@/server/directus/client";
 import { requireAccess } from "@/server/api/v1/shared/auth";
-import { invalidateDiaryInteractionAggregate } from "@/server/api/v1/shared/diary-interaction";
 import { loadPublicDiaryByIdFromRepository } from "@/server/repositories/public/loaders.repository";
 import { withServiceRepositoryContext } from "@/server/repositories/directus/scope";
 import {
@@ -48,44 +47,6 @@ async function loadVisibleDiaryForComments(
             throw error;
         }
     });
-}
-
-function buildDiaryDetailInvalidationTasks(
-    id: string,
-    shortId?: string | null,
-): Array<Promise<void>> {
-    const tasks: Array<Promise<void>> = [
-        cacheManager.invalidate("diary-detail", id),
-    ];
-    const normalizedShortId = String(shortId ?? "").trim();
-    if (normalizedShortId) {
-        tasks.push(cacheManager.invalidate("diary-detail", normalizedShortId));
-    }
-    return tasks;
-}
-
-async function invalidateDiaryDetailCacheByDiaryId(
-    diaryId: string,
-): Promise<void> {
-    const diary = await readOneById("app_diaries", diaryId, {
-        fields: ["id", "short_id"],
-    });
-    if (!diary) {
-        await awaitCacheInvalidations(
-            [...buildDiaryDetailInvalidationTasks(diaryId)],
-            { label: "comments-diary#invalidate-detail" },
-        );
-        return;
-    }
-    await awaitCacheInvalidations(
-        [
-            ...buildDiaryDetailInvalidationTasks(
-                String(diary.id),
-                diary.short_id,
-            ),
-        ],
-        { label: "comments-diary#invalidate-detail" },
-    );
 }
 
 async function getDiaryCommentList(
@@ -173,14 +134,9 @@ async function createDiaryCommentForEntry(
         },
     );
     await awaitCacheInvalidations(
-        [
-            ...buildDiaryDetailInvalidationTasks(
-                String(diary.id),
-                diary.short_id,
-            ),
-            invalidateDiaryInteractionAggregate(String(diary.id)),
-            cacheManager.invalidateByDomain("mixed-feed"),
-        ],
+        invalidateDiaryCommentMutationCaches(String(diary.id), {
+            shortId: diary.short_id,
+        }),
         { label: "comments-diary#create" },
     );
     return ok({
@@ -222,12 +178,13 @@ async function patchDiaryComment(
             },
         });
     }
+    const diary = await readOneById("app_diaries", comment.diary_id, {
+        fields: ["id", "short_id"],
+    });
     await awaitCacheInvalidations(
-        [
-            invalidateDiaryDetailCacheByDiaryId(comment.diary_id),
-            invalidateDiaryInteractionAggregate(comment.diary_id),
-            cacheManager.invalidateByDomain("mixed-feed"),
-        ],
+        invalidateDiaryCommentMutationCaches(comment.diary_id, {
+            shortId: diary?.short_id,
+        }),
         { label: "comments-diary#patch" },
     );
     return ok({
@@ -266,12 +223,13 @@ async function deleteDiaryComment(
         commentId,
         deletedComments,
     );
+    const diary = await readOneById("app_diaries", comment.diary_id, {
+        fields: ["id", "short_id"],
+    });
     await awaitCacheInvalidations(
-        [
-            invalidateDiaryDetailCacheByDiaryId(comment.diary_id),
-            invalidateDiaryInteractionAggregate(comment.diary_id),
-            cacheManager.invalidateByDomain("mixed-feed"),
-        ],
+        invalidateDiaryCommentMutationCaches(comment.diary_id, {
+            shortId: diary?.short_id,
+        }),
         { label: "comments-diary#delete" },
     );
     return ok({ id: commentId });

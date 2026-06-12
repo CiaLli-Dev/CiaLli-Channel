@@ -45,10 +45,6 @@ vi.mock("@/server/cache/manager", () => ({
     },
 }));
 
-vi.mock("@/server/api/v1/shared/article-interaction", () => ({
-    invalidateArticleInteractionAggregate: vi.fn().mockResolvedValue(undefined),
-}));
-
 vi.mock("@/server/api/v1/shared/diary-interaction", () => ({
     invalidateDiaryInteractionAggregate: vi.fn().mockResolvedValue(undefined),
 }));

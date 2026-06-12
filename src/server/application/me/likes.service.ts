@@ -4,7 +4,10 @@ import * as z from "zod";
 import type { JsonObject } from "@/types/json";
 import { assertCan } from "@/server/auth/acl";
 import { awaitCacheInvalidations } from "@/server/cache/invalidation";
-import { cacheManager } from "@/server/cache/manager";
+import {
+    invalidateArticleLikeCaches,
+    invalidateDiaryLikeCaches,
+} from "@/server/cache/invalidation-manifest";
 import { fail, ok } from "@/server/api/response";
 import { parseJsonBody, parsePagination } from "@/server/api/utils";
 import { validateBody } from "@/server/api/validate";
@@ -16,14 +19,6 @@ import {
     updateOne,
 } from "@/server/directus/client";
 import { DIARY_FIELDS } from "@/server/api/v1/shared/constants";
-import {
-    invalidateArticleInteractionAggregate,
-    invalidateArticleInteractionViewerState,
-} from "@/server/api/v1/shared/article-interaction";
-import {
-    invalidateDiaryInteractionAggregate,
-    invalidateDiaryInteractionViewerState,
-} from "@/server/api/v1/shared/diary-interaction";
 import { parseRouteId } from "@/server/api/v1/shared/parse";
 import type { AppAccess } from "@/server/api/v1/shared/types";
 
@@ -261,14 +256,7 @@ export async function handleMyArticleLikes(
 
         const likeCount = await getArticleLikeCount(articleId);
         await awaitCacheInvalidations(
-            [
-                invalidateArticleInteractionAggregate(articleId),
-                invalidateArticleInteractionViewerState(
-                    articleId,
-                    access.user.id,
-                ),
-                cacheManager.invalidateByDomain("mixed-feed"),
-            ],
+            invalidateArticleLikeCaches(articleId, access.user.id),
             { label: "me/article-likes#toggle" },
         );
         return ok({
@@ -382,11 +370,7 @@ export async function handleMyDiaryLikes(
 
         const likeCount = await getDiaryLikeCount(diaryId);
         await awaitCacheInvalidations(
-            [
-                invalidateDiaryInteractionAggregate(diaryId),
-                invalidateDiaryInteractionViewerState(diaryId, access.user.id),
-                cacheManager.invalidateByDomain("mixed-feed"),
-            ],
+            invalidateDiaryLikeCaches(diaryId, access.user.id),
             { label: "me/diary-likes#toggle" },
         );
         return ok({

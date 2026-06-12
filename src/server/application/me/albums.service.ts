@@ -22,7 +22,10 @@ import type {
 import { parseJsonBody, parsePagination } from "@/server/api/utils";
 import { validateBody } from "@/server/api/validate";
 import { awaitCacheInvalidations } from "@/server/cache/invalidation";
-import { cacheManager } from "@/server/cache/manager";
+import {
+    invalidateAlbumMutationCaches,
+    invalidateAlbumPhotoMutationCaches,
+} from "@/server/cache/invalidation-manifest";
 import {
     normalizeAlbumCoverUrl,
     normalizeAlbumPhotoImageUrl,
@@ -186,10 +189,9 @@ async function handleAlbumsPost(
         baseSlug,
         access.user.id,
     );
-    await awaitCacheInvalidations(
-        [cacheManager.invalidateByDomain("album-list")],
-        { label: "me/albums#create" },
-    );
+    await awaitCacheInvalidations(invalidateAlbumMutationCaches(created.id), {
+        label: "me/albums#create",
+    });
     return ok({
         item: normalizeAlbumCoverUrl({
             ...created,
@@ -318,13 +320,9 @@ async function handleAlbumPatch(
         input,
         albumId: id,
     });
-    await awaitCacheInvalidations(
-        [
-            cacheManager.invalidateByDomain("album-list"),
-            cacheManager.invalidate("album-detail", id),
-        ],
-        { label: "me/albums#patch" },
-    );
+    await awaitCacheInvalidations(invalidateAlbumMutationCaches(id), {
+        label: "me/albums#patch",
+    });
     return ok({
         item: normalizeAlbumCoverUrl({
             ...updated,
@@ -440,13 +438,9 @@ async function handleAlbumDelete(
         authorId: target.author_id,
         releasedPhotoCount: photoRows.length,
     });
-    await awaitCacheInvalidations(
-        [
-            cacheManager.invalidateByDomain("album-list"),
-            cacheManager.invalidate("album-detail", id),
-        ],
-        { label: "me/albums#delete" },
-    );
+    await awaitCacheInvalidations(invalidateAlbumMutationCaches(id), {
+        label: "me/albums#delete",
+    });
     return ok({ id });
 }
 
@@ -540,10 +534,9 @@ async function handlePhotoPost(
             },
         );
     }
-    await awaitCacheInvalidations(
-        [cacheManager.invalidate("album-detail", albumId)],
-        { label: "me/album-photos#create" },
-    );
+    await awaitCacheInvalidations(invalidateAlbumPhotoMutationCaches(albumId), {
+        label: "me/album-photos#create",
+    });
     return ok({
         item: {
             ...normalizeAlbumPhotoImageUrl(created),
@@ -648,7 +641,7 @@ async function handlePhotoPatch(
         );
     }
     await awaitCacheInvalidations(
-        [cacheManager.invalidate("album-detail", photo.album_id)],
+        invalidateAlbumPhotoMutationCaches(photo.album_id),
         { label: "me/album-photos#patch" },
     );
     return ok({
@@ -670,7 +663,7 @@ async function handlePhotoDelete(
     });
     await deleteOne("app_album_photos", photoId);
     await awaitCacheInvalidations(
-        [cacheManager.invalidate("album-detail", photo.album_id)],
+        invalidateAlbumPhotoMutationCaches(photo.album_id),
         { label: "me/album-photos#delete" },
     );
     return ok({ id: photoId });

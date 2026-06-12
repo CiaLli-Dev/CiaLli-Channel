@@ -18,6 +18,13 @@ import {
 import { cacheManager } from "@/server/cache/manager";
 import { awaitCacheInvalidations } from "@/server/cache/invalidation";
 import {
+    invalidateAlbumMutationCaches,
+    invalidateArticleCommentMutationCaches,
+    invalidateArticleMutationCaches,
+    invalidateDiaryCommentMutationCaches,
+    invalidateDiaryMutationCaches,
+} from "@/server/cache/invalidation-manifest";
+import {
     collectCommentDeletionTargets,
     deleteCollectedCommentTargets,
 } from "@/server/api/v1/comments-shared";
@@ -29,25 +36,9 @@ import {
 import type { AdminModuleKey } from "@/server/api/v1/shared/types";
 import { hasOwn } from "@/server/api/v1/shared/helpers";
 import { requireAdmin } from "@/server/api/v1/shared/auth";
-import { invalidateArticleInteractionAggregate } from "@/server/api/v1/shared/article-interaction";
-import { invalidateDiaryInteractionAggregate } from "@/server/api/v1/shared/diary-interaction";
 import { parseBodyTextField, parseRouteId } from "@/server/api/v1/shared/parse";
 import { resourceLifecycle } from "@/server/files/resource-lifecycle";
 import { searchIndex } from "@/server/application/shared/search-index";
-
-function buildDiaryDetailInvalidationTasks(
-    id: string,
-    shortId?: string | null,
-): Array<Promise<void>> {
-    const tasks: Array<Promise<void>> = [
-        cacheManager.invalidate("diary-detail", id),
-    ];
-    const normalizedShortId = String(shortId ?? "").trim();
-    if (normalizedShortId) {
-        tasks.push(cacheManager.invalidate("diary-detail", normalizedShortId));
-    }
-    return tasks;
-}
 
 async function loadAdminVisibleDiary(
     diaryId: string,
@@ -148,47 +139,32 @@ async function invalidatePatchCache(
     updatedShortId: string | null | undefined,
     relatedComment: { article_id?: string; diary_id?: string } | undefined,
 ): Promise<void> {
-    const tasks: Array<Promise<unknown>> = [];
-
+    let tasks: Promise<unknown>[];
     if (module === "articles") {
-        tasks.push(
-            cacheManager.invalidateByDomain("article-list"),
-            cacheManager.invalidateByDomain("article-taxonomy"),
-            cacheManager.invalidateByDomain("article-public"),
-            cacheManager.invalidate("article-detail", id),
-            cacheManager.invalidateByDomain("mixed-feed"),
-        );
+        tasks = invalidateArticleMutationCaches(id);
     } else if (module === "diaries") {
-        tasks.push(
-            cacheManager.invalidateByDomain("diary-list"),
-            cacheManager.invalidateByDomain("mixed-feed"),
-            ...buildDiaryDetailInvalidationTasks(id, updatedShortId),
-        );
+        tasks = invalidateDiaryMutationCaches(id, {
+            shortId: updatedShortId,
+        });
     } else if (module === "albums") {
-        tasks.push(
-            cacheManager.invalidateByDomain("album-list"),
-            cacheManager.invalidate("album-detail", id),
-        );
+        tasks = invalidateAlbumMutationCaches(id);
     } else if (module === "article-comments") {
         const articleId = toOptionalString(relatedComment?.article_id);
         if (articleId) {
-            tasks.push(
-                invalidateArticleInteractionAggregate(articleId),
-                cacheManager.invalidate("article-detail", articleId),
-            );
+            tasks = invalidateArticleCommentMutationCaches(articleId);
+        } else {
+            tasks = [cacheManager.invalidateByDomain("mixed-feed")];
         }
-        tasks.push(cacheManager.invalidateByDomain("mixed-feed"));
     } else if (module === "diary-comments") {
         const diaryId = toOptionalString(relatedComment?.diary_id);
         if (diaryId) {
-            tasks.push(
-                invalidateDiaryInteractionAggregate(diaryId),
-                ...buildDiaryDetailInvalidationTasks(diaryId),
-            );
+            tasks = invalidateDiaryCommentMutationCaches(diaryId);
+        } else {
+            tasks = [cacheManager.invalidateByDomain("mixed-feed")];
         }
-        tasks.push(cacheManager.invalidateByDomain("mixed-feed"));
+    } else {
+        tasks = [];
     }
-
     await awaitCacheInvalidations(tasks, {
         label: `admin/content#patch:${module}`,
     });
@@ -252,47 +228,32 @@ async function invalidateDeleteCache(
     deletedDiaryShortId: string | null,
     relatedComment: { article_id?: string; diary_id?: string } | undefined,
 ): Promise<void> {
-    const tasks: Array<Promise<unknown>> = [];
-
+    let tasks: Promise<unknown>[];
     if (module === "articles") {
-        tasks.push(
-            cacheManager.invalidateByDomain("article-list"),
-            cacheManager.invalidateByDomain("article-taxonomy"),
-            cacheManager.invalidateByDomain("article-public"),
-            cacheManager.invalidate("article-detail", id),
-            cacheManager.invalidateByDomain("mixed-feed"),
-        );
+        tasks = invalidateArticleMutationCaches(id);
     } else if (module === "diaries") {
-        tasks.push(
-            cacheManager.invalidateByDomain("diary-list"),
-            cacheManager.invalidateByDomain("mixed-feed"),
-            ...buildDiaryDetailInvalidationTasks(id, deletedDiaryShortId),
-        );
+        tasks = invalidateDiaryMutationCaches(id, {
+            shortId: deletedDiaryShortId,
+        });
     } else if (module === "albums") {
-        tasks.push(
-            cacheManager.invalidateByDomain("album-list"),
-            cacheManager.invalidate("album-detail", id),
-        );
+        tasks = invalidateAlbumMutationCaches(id);
     } else if (module === "article-comments") {
         const articleId = toOptionalString(relatedComment?.article_id);
         if (articleId) {
-            tasks.push(
-                invalidateArticleInteractionAggregate(articleId),
-                cacheManager.invalidate("article-detail", articleId),
-            );
+            tasks = invalidateArticleCommentMutationCaches(articleId);
+        } else {
+            tasks = [cacheManager.invalidateByDomain("mixed-feed")];
         }
-        tasks.push(cacheManager.invalidateByDomain("mixed-feed"));
     } else if (module === "diary-comments") {
         const diaryId = toOptionalString(relatedComment?.diary_id);
         if (diaryId) {
-            tasks.push(
-                invalidateDiaryInteractionAggregate(diaryId),
-                ...buildDiaryDetailInvalidationTasks(diaryId),
-            );
+            tasks = invalidateDiaryCommentMutationCaches(diaryId);
+        } else {
+            tasks = [cacheManager.invalidateByDomain("mixed-feed")];
         }
-        tasks.push(cacheManager.invalidateByDomain("mixed-feed"));
+    } else {
+        tasks = [];
     }
-
     await awaitCacheInvalidations(tasks, {
         label: `admin/content#delete:${module}`,
     });

@@ -19,7 +19,10 @@ import {
 import { parseJsonBody, parsePagination } from "@/server/api/utils";
 import { validateBody } from "@/server/api/validate";
 import { awaitCacheInvalidations } from "@/server/cache/invalidation";
-import { cacheManager } from "@/server/cache/manager";
+import {
+    invalidateDiaryImageMutationCaches,
+    invalidateDiaryMutationCaches,
+} from "@/server/cache/invalidation-manifest";
 import {
     createOne,
     deleteOne,
@@ -58,20 +61,6 @@ function buildDiaryFileTitle(
     }
     const index = Math.max(1, Math.floor(sortNumber) + 1);
     return `Diary ${normalizedShortId}-${String(index).padStart(2, "0")}`;
-}
-
-function buildDiaryDetailInvalidationTasks(
-    id: string,
-    shortId?: string | null,
-): Array<Promise<void>> {
-    const tasks: Array<Promise<void>> = [
-        cacheManager.invalidate("diary-detail", id),
-    ];
-    const normalizedShortId = String(shortId ?? "").trim();
-    if (normalizedShortId) {
-        tasks.push(cacheManager.invalidate("diary-detail", normalizedShortId));
-    }
-    return tasks;
 }
 
 type OwnedDiaryRecord = JsonObject & {
@@ -377,13 +366,9 @@ async function handleDiaryCreate(
             referenceKind: "markdown_asset",
         },
     );
-    await awaitCacheInvalidations(
-        [
-            cacheManager.invalidateByDomain("diary-list"),
-            cacheManager.invalidateByDomain("mixed-feed"),
-        ],
-        { label: "me/diaries#create" },
-    );
+    await awaitCacheInvalidations(invalidateDiaryMutationCaches(created.id), {
+        label: "me/diaries#create",
+    });
     return ok({ item: created });
 }
 
@@ -445,11 +430,9 @@ async function handleDiaryPatch(
         );
     }
     await awaitCacheInvalidations(
-        [
-            cacheManager.invalidateByDomain("diary-list"),
-            cacheManager.invalidateByDomain("mixed-feed"),
-            ...buildDiaryDetailInvalidationTasks(diaryId, updated.short_id),
-        ],
+        invalidateDiaryMutationCaches(diaryId, {
+            shortId: updated.short_id,
+        }),
         { label: "me/diaries#patch" },
     );
     return ok({ item: updated });
@@ -496,10 +479,7 @@ async function handleWorkingDraftPut(
             },
         );
         await awaitCacheInvalidations(
-            [
-                cacheManager.invalidateByDomain("diary-list"),
-                cacheManager.invalidateByDomain("mixed-feed"),
-            ],
+            invalidateDiaryMutationCaches(created.id),
             { label: "me/diaries#working-draft#create" },
         );
         return ok({
@@ -539,11 +519,9 @@ async function handleWorkingDraftPut(
         );
     }
     await awaitCacheInvalidations(
-        [
-            cacheManager.invalidateByDomain("diary-list"),
-            cacheManager.invalidateByDomain("mixed-feed"),
-            ...buildDiaryDetailInvalidationTasks(target.id, updated.short_id),
-        ],
+        invalidateDiaryMutationCaches(target.id, {
+            shortId: updated.short_id,
+        }),
         { label: "me/diaries#working-draft#update" },
     );
     return ok({
@@ -607,11 +585,9 @@ async function handleDiaryDelete(
         releasedCommentCount: commentRows.length,
     });
     await awaitCacheInvalidations(
-        [
-            cacheManager.invalidateByDomain("diary-list"),
-            cacheManager.invalidateByDomain("mixed-feed"),
-            ...buildDiaryDetailInvalidationTasks(diaryId, target.short_id),
-        ],
+        invalidateDiaryMutationCaches(diaryId, {
+            shortId: target.short_id,
+        }),
         { label: "me/diaries#delete" },
     );
     return ok({ id: diaryId });
@@ -719,10 +695,9 @@ async function handleDiaryImageCreate(
         );
     }
     await awaitCacheInvalidations(
-        [
-            cacheManager.invalidateByDomain("mixed-feed"),
-            ...buildDiaryDetailInvalidationTasks(diaryId, diary.short_id),
-        ],
+        invalidateDiaryImageMutationCaches(diaryId, {
+            shortId: diary.short_id,
+        }),
         { label: "me/diary-images#create" },
     );
     return ok({ item: created });
@@ -810,13 +785,9 @@ async function handleDiaryImagePatch(
         );
     }
     await awaitCacheInvalidations(
-        [
-            cacheManager.invalidateByDomain("mixed-feed"),
-            ...buildDiaryDetailInvalidationTasks(
-                String(image.diary_id ?? ""),
-                typeof diary.short_id === "string" ? diary.short_id : null,
-            ),
-        ],
+        invalidateDiaryImageMutationCaches(String(image.diary_id ?? ""), {
+            shortId: typeof diary.short_id === "string" ? diary.short_id : null,
+        }),
         { label: "me/diary-images#patch" },
     );
     return ok({ item: updated });
@@ -833,13 +804,9 @@ async function handleDiaryImageDelete(
     });
     await deleteOne("app_diary_images", imageId);
     await awaitCacheInvalidations(
-        [
-            cacheManager.invalidateByDomain("mixed-feed"),
-            ...buildDiaryDetailInvalidationTasks(
-                String(image.diary_id ?? ""),
-                typeof diary.short_id === "string" ? diary.short_id : null,
-            ),
-        ],
+        invalidateDiaryImageMutationCaches(String(image.diary_id ?? ""), {
+            shortId: typeof diary.short_id === "string" ? diary.short_id : null,
+        }),
         { label: "me/diary-images#delete" },
     );
     return ok({ id: imageId });

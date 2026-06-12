@@ -20,7 +20,7 @@ import { parseJsonBody, parsePagination } from "@/server/api/utils";
 import { validateBody } from "@/server/api/validate";
 import { enqueueAndTriggerArticleSummaryJob } from "@/server/ai-summary/dispatch";
 import { awaitCacheInvalidations } from "@/server/cache/invalidation";
-import { cacheManager } from "@/server/cache/manager";
+import { invalidateArticleMutationCaches } from "@/server/cache/invalidation-manifest";
 import {
     createOne,
     deleteOne,
@@ -54,36 +54,6 @@ type OwnedArticleRecord = JsonObject & {
     author_id: string;
     short_id?: string | null;
 };
-
-type ArticleDetailInvalidationTarget = {
-    id?: unknown;
-    short_id?: unknown;
-    slug?: unknown;
-};
-
-function addArticleDetailInvalidationKey(
-    keys: Set<string>,
-    value: unknown,
-): void {
-    const key = String(value ?? "").trim();
-    if (key) {
-        keys.add(key);
-    }
-}
-
-function buildArticleDetailInvalidationTasks(
-    ...targets: ArticleDetailInvalidationTarget[]
-): Array<Promise<void>> {
-    const keys = new Set<string>();
-    for (const target of targets) {
-        addArticleDetailInvalidationKey(keys, target.id);
-        addArticleDetailInvalidationKey(keys, target.short_id);
-        addArticleDetailInvalidationKey(keys, target.slug);
-    }
-    return Array.from(keys, (key) =>
-        cacheManager.invalidate("article-detail", key),
-    );
-}
 
 function normalizeArticleStatus(
     value: unknown,
@@ -372,13 +342,10 @@ async function handleArticlesCreate(
         },
     );
     await awaitCacheInvalidations(
-        [
-            cacheManager.invalidateByDomain("article-list"),
-            cacheManager.invalidateByDomain("article-taxonomy"),
-            cacheManager.invalidateByDomain("article-public"),
-            ...buildArticleDetailInvalidationTasks(created),
-            cacheManager.invalidateByDomain("mixed-feed"),
-        ],
+        invalidateArticleMutationCaches(created.id, {
+            shortId: created.short_id,
+            slug: created.slug,
+        }),
         { label: "me/articles#create" },
     );
     void queuePublishedArticleAiSummary(created.id);
@@ -727,13 +694,10 @@ async function handleWorkingDraftPut(
             },
         );
         await awaitCacheInvalidations(
-            [
-                cacheManager.invalidateByDomain("article-list"),
-                cacheManager.invalidateByDomain("article-taxonomy"),
-                cacheManager.invalidateByDomain("article-public"),
-                ...buildArticleDetailInvalidationTasks(created),
-                cacheManager.invalidateByDomain("mixed-feed"),
-            ],
+            invalidateArticleMutationCaches(created.id, {
+                shortId: created.short_id,
+                slug: created.slug,
+            }),
             { label: "me/articles#working-draft#create" },
         );
         return ok({ item: { ...created, tags: safeCsv(created.tags) } });
@@ -760,13 +724,10 @@ async function handleWorkingDraftPut(
         access,
     );
     await awaitCacheInvalidations(
-        [
-            cacheManager.invalidateByDomain("article-list"),
-            cacheManager.invalidateByDomain("article-taxonomy"),
-            cacheManager.invalidateByDomain("article-public"),
-            ...buildArticleDetailInvalidationTasks(target, updated),
-            cacheManager.invalidateByDomain("mixed-feed"),
-        ],
+        invalidateArticleMutationCaches(target.id, {
+            shortId: updated.short_id,
+            slug: updated.slug,
+        }),
         { label: "me/articles#working-draft#update" },
     );
     return ok({ item: { ...updated, tags: safeCsv(updated.tags) } });
@@ -824,13 +785,10 @@ async function handleArticlePatch(
     );
 
     await awaitCacheInvalidations(
-        [
-            cacheManager.invalidateByDomain("article-list"),
-            cacheManager.invalidateByDomain("article-taxonomy"),
-            cacheManager.invalidateByDomain("article-public"),
-            ...buildArticleDetailInvalidationTasks(target, updated),
-            cacheManager.invalidateByDomain("mixed-feed"),
-        ],
+        invalidateArticleMutationCaches(target.id, {
+            shortId: updated.short_id,
+            slug: updated.slug,
+        }),
         { label: "me/articles#patch" },
     );
     if (nextStatus === "published") {
@@ -876,13 +834,10 @@ async function handleArticleDelete(
         deletedSummaryJobCount: summaryJobs.length,
     });
     await awaitCacheInvalidations(
-        [
-            cacheManager.invalidateByDomain("article-list"),
-            cacheManager.invalidateByDomain("article-taxonomy"),
-            cacheManager.invalidateByDomain("article-public"),
-            ...buildArticleDetailInvalidationTasks(target),
-            cacheManager.invalidateByDomain("mixed-feed"),
-        ],
+        invalidateArticleMutationCaches(id, {
+            shortId: target.short_id,
+            slug: target.slug,
+        }),
         { label: "me/articles#delete" },
     );
     return ok({ id });

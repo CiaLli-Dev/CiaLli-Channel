@@ -3,14 +3,13 @@ import type { APIContext } from "astro";
 import type { AppArticle } from "@/types/app";
 import { assertCan, assertOwnerOrAdmin } from "@/server/auth/acl";
 import { awaitCacheInvalidations } from "@/server/cache/invalidation";
-import { cacheManager } from "@/server/cache/manager";
+import { invalidateArticleCommentMutationCaches } from "@/server/cache/invalidation-manifest";
 import { parseJsonBody } from "@/server/api/utils";
 import { validateBody } from "@/server/api/validate";
 import { CreateCommentSchema, UpdateCommentSchema } from "@/server/api/schemas";
 import { AppError } from "@/server/api/errors";
 import { fail, ok } from "@/server/api/response";
 import { createOne, readOneById, updateOne } from "@/server/directus/client";
-import { invalidateArticleInteractionAggregate } from "@/server/api/v1/shared/article-interaction";
 import { requireAccess } from "@/server/api/v1/shared/auth";
 import { loadPublicArticleByIdFromRepository } from "@/server/repositories/public/loaders.repository";
 import { withServiceRepositoryContext } from "@/server/repositories/directus/scope";
@@ -135,11 +134,7 @@ async function createArticleComment(
         },
     );
     await awaitCacheInvalidations(
-        [
-            cacheManager.invalidate("article-detail", articleId),
-            invalidateArticleInteractionAggregate(articleId),
-            cacheManager.invalidateByDomain("mixed-feed"),
-        ],
+        invalidateArticleCommentMutationCaches(articleId),
         { label: "comments-article#create" },
     );
     return ok({
@@ -182,11 +177,7 @@ async function patchArticleComment(
         });
     }
     await awaitCacheInvalidations(
-        [
-            cacheManager.invalidate("article-detail", comment.article_id),
-            invalidateArticleInteractionAggregate(comment.article_id),
-            cacheManager.invalidateByDomain("mixed-feed"),
-        ],
+        invalidateArticleCommentMutationCaches(comment.article_id),
         { label: "comments-article#patch" },
     );
     return ok({
@@ -226,11 +217,7 @@ async function deleteArticleComment(
         deletedComments,
     );
     await awaitCacheInvalidations(
-        [
-            cacheManager.invalidate("article-detail", comment.article_id),
-            invalidateArticleInteractionAggregate(comment.article_id),
-            cacheManager.invalidateByDomain("mixed-feed"),
-        ],
+        invalidateArticleCommentMutationCaches(comment.article_id),
         { label: "comments-article#delete" },
     );
     return ok({ id: commentId });

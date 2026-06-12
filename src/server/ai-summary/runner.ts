@@ -1,7 +1,7 @@
 import type { AppAiSummaryJob, AppArticle } from "@/types/app";
 import type { JsonObject } from "@/types/json";
 import { awaitCacheInvalidations } from "@/server/cache/invalidation";
-import { cacheManager } from "@/server/cache/manager";
+import { invalidateArticleSummaryCaches } from "@/server/cache/invalidation-manifest";
 import { readMany, updateMany, updateOne } from "@/server/directus/client";
 import { getResolvedSiteSettings } from "@/server/site-settings/service";
 
@@ -147,15 +147,6 @@ function buildConditionalArticleUpdateFilter(article: AppArticle): JsonObject {
             { body_markdown: { _eq: article.body_markdown } },
         ],
     } as JsonObject;
-}
-
-function buildDetailInvalidationTasks(
-    article: AppArticle,
-): Array<Promise<void>> {
-    const keys = [article.id, article.short_id, article.slug]
-        .map((value) => String(value || "").trim())
-        .filter(Boolean);
-    return keys.map((key) => cacheManager.invalidate("article-detail", key));
 }
 
 async function markJobSkipped(
@@ -381,12 +372,10 @@ export async function runAiSummaryJob(
             error_message: null,
         });
         await awaitCacheInvalidations(
-            [
-                cacheManager.invalidateByDomain("article-list"),
-                cacheManager.invalidateByDomain("article-public"),
-                ...buildDetailInvalidationTasks(article),
-                cacheManager.invalidateByDomain("mixed-feed"),
-            ],
+            invalidateArticleSummaryCaches(article.id, {
+                shortId: article.short_id,
+                slug: article.slug,
+            }),
             { label: "ai-summary#run" },
         );
         return { status: "succeeded", jobId: job.id };
